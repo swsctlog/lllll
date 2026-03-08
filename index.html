@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя...</title>
+    
+    <!-- Подключаем красивые шрифты: Playfair для заголовков и Montserrat для основного текста -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- GSAP и ScrollTrigger для плавных анимаций при скролле -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* Базовые настройки и красивый анимированный градиентный фон */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(-45deg, #1f0510, #3d0a1b, #2b0b18, #1a040b);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            color: #ffeef2;
+            overflow-x: hidden;
+            line-height: 1.8;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Контейнер для сердечек, он поверх фона, но позади текста */
+        #particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Параллакс свечение на фоне */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,107,129,0.15) 0%, rgba(255,107,129,0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Основные секции */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* Типографика */
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-style: italic;
+            font-weight: 400;
+            color: #ffb3c6;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(255, 179, 198, 0.3);
+        }
+
+        p {
+            font-size: 1.25rem;
+            font-weight: 300;
+            max-width: 650px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .highlight {
+            color: #ffb3c6;
+            font-weight: 400;
+        }
+
+        /* Класс для элементов, которые будут анимироваться через GSAP */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        /* Адаптив для телефонов */
+        @media (max-width: 768px) {
+            h2 { font-size: 2.2rem; }
+            p { font-size: 1.1rem; }
+            section { padding: 4rem 1.5rem; }
+        }
+
+        /* Стили для сгенерированных сердечек */
+        .heart {
+            position: absolute;
+            bottom: -50px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ff6b81"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>') no-repeat center/contain;
+            filter: drop-shadow(0 0 10px rgba(255, 107, 129, 0.4));
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) scale(var(--scale)) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: var(--opacity);
+            }
+            90% {
+                opacity: var(--opacity);
+            }
+            100% {
+                transform: translateY(-120vh) scale(var(--scale)) translateX(var(--drift));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновые элементы и частицы -->
+    <div id="particles-container"></div>
+    <div class="glow-orb" style="width: 600px; height: 600px; top: -10%; left: -10%;"></div>
+    <div class="glow-orb" style="width: 800px; height: 800px; bottom: -20%; right: -10%;"></div>
+
+    <!-- Секция 1 -->
+    <section id="sec1">
+        <p class="fade-in">Я долго думал, как тебе написать.</p>
+        <p class="fade-in">Если честно, сначала хотел сделать всё как люди делают — взять лист бумаги, ручку, написать письмо, может даже аккуратно сложить его в конверт.</p>
+        <p class="fade-in">Ты ведь знаешь, что ты любишь такие вещи.</p>
+        <p class="fade-in">Любишь читать письма, перечитывать их, иногда возвращаться к каким-то строкам.</p>
+        <p class="fade-in">Мне это в тебе очень нравится.</p>
+        <p class="fade-in highlight">Но между нами сейчас минимум двадцать километров.</p>
+    </section>
+
+    <!-- Секция 2 -->
+    <section id="sec2">
+        <p class="fade-in">И честно говоря… мне немного лень писать на бумаге.</p>
+        <p class="fade-in">Поэтому я решил сделать по-своему.</p>
+        <p class="fade-in">Вот так. Через экран. Через строки. Через время, которое ты потратишь, читая это.</p>
+        <p class="fade-in">Не знаю сколько страниц у меня получится. Может много.</p>
+        <p class="fade-in">Но знаешь что, <span class="highlight">асалим</span>… я специально хочу, чтобы это было длинно.</p>
+        <p class="fade-in">Чтобы ты не могла прочитать всё за пять или десять минут и побежать дальше по своим делам.</p>
+        <p class="fade-in">Я хочу, чтобы ты немного остановилась.</p>
+        <p class="fade-in">Села спокойно.</p>
+        <p class="fade-in">И просто читала.</p>
+        <p class="fade-in highlight">Потому что это всё — для тебя.</p>
+    </section>
+
+    <!-- Секция 3 -->
+    <section id="sec3">
+        <p class="fade-in">Я сейчас сижу в форме.</p>
+        <p class="fade-in">В академии.</p>
+        <p class="fade-in">В том самом месте, где половина разговоров — это дисциплина, правила, приказы и уставы.</p>
+        <p class="fade-in">Здесь вообще не принято говорить о чувствах.</p>
+        <p class="fade-in">Иногда даже кажется, что слово «любовь» здесь вообще не существует.</p>
+        <p class="fade-in">Будто его просто вычеркнули.</p>
+    </section>
+
+    <!-- Секция 4 -->
+    <section id="sec4">
+        <p class="fade-in">Говорят, у курсанта не должно быть слабых сторон.</p>
+        <p class="fade-in">Нельзя слишком привязываться.</p>
+        <p class="fade-in">Нельзя показывать эмоции.</p>
+        <p class="fade-in">Иногда даже вне службы стараются делать вид, что никаких чувств нет.</p>
+        <p class="fade-in">Но знаешь что, милая моя…</p>
+        <p class="fade-in">Если это правда слабость,</p>
+        <p class="fade-in highlight">то я готов с этим жить.</p>
+        <p class="fade-in">Потому что когда я думаю о тебе, я не чувствую слабость.</p>
+        <p class="fade-in">Я чувствую тепло.</p>
+        <p class="fade-in">Иногда я просто вспоминаю какие-то обычные моменты.</p>
+        <p class="fade-in">Как ты смотришь.<br>Как поправляешь волосы.<br>Как смеёшься над какой-нибудь ерундой.</p>
+        <p class="fade-in">И мне становится спокойно.</p>
+    </section>
+
+    <!-- Секция 5 -->
+    <section id="sec5">
+        <p class="fade-in">Знаешь, <span class="highlight">шакарим</span>, это странное чувство.</p>
+        <p class="fade-in">Как будто в голове постоянно шум — дела, мысли, планы, усталость.</p>
+        <p class="fade-in">А потом ты рядом.</p>
+        <p class="fade-in">И этот шум просто становится тише.</p>
+        <p class="fade-in">Иногда, когда я держу тебя за руку…</p>
+        <p class="fade-in">или касаюсь твоих волос…</p>
+        <p class="fade-in">происходит какая-то странная вещь.</p>
+        <p class="fade-in highlight">Форма вдруг кажется легче.</p>
+        <p class="fade-in">Погоны становятся легче.</p>
+        <p class="fade-in">И вообще вся тяжесть жизни как будто немного отступает.</p>
+        <p class="fade-in">На несколько минут.</p>
+        <p class="fade-in">И я думаю — наверное именно так и должно быть.</p>
+        <p class="fade-in">Когда рядом человек, который для тебя действительно важен.</p>
+    </section>
+
+    <!-- Секция 6 -->
+    <section id="sec6">
+        <p class="fade-in">Ты знаешь, что мне в тебе нравится больше всего?</p>
+        <p class="fade-in">Не какие-то громкие вещи.</p>
+        <p class="fade-in">А наоборот. Твои маленькие привычки.</p>
+        <p class="fade-in">Как ты иногда задумываешься посреди разговора.<br>Как можешь внезапно улыбнуться.<br>Как внимательно слушаешь.</p>
+        <p class="fade-in"><span class="highlight">Илончам</span>, ты даже не представляешь, насколько это всё ценно.</p>
+        <p class="fade-in">Иногда я просто смотрю на тебя и думаю одну простую вещь.</p>
+        <p class="fade-in">Как так получилось, что ты появилась в моей жизни?</p>
+        <p class="fade-in">Без громких событий. Без каких-то особенных моментов.</p>
+        <p class="fade-in">Просто однажды ты стала частью моей жизни.</p>
+        <p class="fade-in">И теперь я уже не представляю, как может быть иначе.</p>
+    </section>
+
+    <!-- Секция 7 -->
+    <section id="sec7">
+        <p class="fade-in">Мне нравится разговаривать с тобой.</p>
+        <p class="fade-in">Иногда даже о самых обычных вещах.</p>
+        <p class="fade-in">О дне.<br>О каких-то мелочах.<br>О том, что произошло.</p>
+        <p class="fade-in">И вдруг я ловлю себя на мысли, что просто слушаю твой голос.</p>
+        <p class="fade-in">И мне этого достаточно.</p>
+        <p class="fade-in highlight">Любимая…</p>
+        <p class="fade-in">Я не умею красиво говорить.</p>
+        <p class="fade-in">Иногда я могу быть серьёзным, иногда молчаливым, иногда даже немного упрямым.</p>
+        <p class="fade-in">Но одно я знаю точно.</p>
+        <h2 class="fade-in" style="font-size: 2.5rem; margin: 1rem 0;">Я очень сильно тебя люблю.</h2>
+        <p class="fade-in">Без громких слов.<br>Без пафоса.<br>Просто люблю.</p>
+    </section>
+
+    <!-- Секция 8 -->
+    <section id="sec8">
+        <p class="fade-in">Иногда я думаю о будущем.</p>
+        <p class="fade-in">Не о чём-то далёком и абстрактном.</p>
+        <p class="fade-in">А о простых вещах.</p>
+        <p class="fade-in">О том, как мы будем вместе завтракать.<br>Как будем спорить из-за какой-нибудь ерунды.<br>Как будем гулять вечером.</p>
+        <p class="fade-in">Как ты будешь рассказывать мне что-то, а я буду делать вид, что не слушаю…</p>
+        <p class="fade-in highlight">хотя на самом деле слушаю каждое слово.</p>
+    </section>
+
+    <!-- Секция 9 -->
+    <section id="sec9">
+        <p class="fade-in">А ещё я думаю о том, как однажды скажу тебе одну очень простую вещь.</p>
+        <p class="fade-in">Не в шутку.</p>
+        <p class="fade-in">Не между делом.</p>
+        <p class="fade-in">А по-настоящему.</p>
+        <h2 class="fade-in" style="font-size: 2.5rem; line-height: 1.4; margin: 2rem 0;">Что я хочу, чтобы ты стала моей женой.</h2>
+        <p class="fade-in">И знаешь, <span class="highlight">асалим</span>…</p>
+        <p class="fade-in">Это не какая-то красивая фраза.</p>
+        <p class="fade-in">Это просто мысль, которая появляется у меня снова и снова.</p>
+        <p class="fade-in">Когда я думаю о тебе.<br>Когда вспоминаю твои глаза.<br>Когда представляю будущее.</p>
+    </section>
+
+    <!-- Секция 10 -->
+    <section id="sec10">
+        <p class="fade-in">Может быть сейчас это звучит немного неожиданно.</p>
+        <p class="fade-in">Может быть ты улыбнулась, читая это.</p>
+        <p class="fade-in">Может быть ты даже покачала головой и подумала:</p>
+        <p class="fade-in" style="font-style: italic;">«Он опять что-то придумал».</p>
+        <p class="fade-in">Но я правда пишу это серьёзно.</p>
+        <p class="fade-in">Я не знаю, сколько времени ты уже читаешь это письмо.</p>
+        <p class="fade-in">Может пять минут.<br>Может десять.<br>Может больше.</p>
+        <p class="fade-in">Но если ты всё ещё здесь, значит ты читаешь каждую строчку.</p>
+        <p class="fade-in">И это делает меня очень счастливым.</p>
+        <p class="fade-in highlight">Потому что где-то в двадцати километрах от меня сидит девушка, которую я люблю.</p>
+    </section>
+
+    <!-- Секция 11 (Финал) -->
+    <section id="sec11">
+        <p class="fade-in">И она сейчас читает слова, которые я написал именно для неё.</p>
+        <p class="fade-in highlight">Любимая.<br>Асалим.<br>Шакарим.<br>Милая моя.</p>
+        <p class="fade-in">Я просто хочу, чтобы ты знала одну вещь.</p>
+        <p class="fade-in">Ты для меня очень важна.</p>
+        <p class="fade-in">Очень.</p>
+        <p class="fade-in">И я буду ждать твоего ответа.</p>
+        <p class="fade-in">Спокойно.<br>Терпеливо.</p>
+        <p class="fade-in">Но с большой надеждой.</p>
+        <p class="fade-in">Потому что когда я думаю о тебе…</p>
+        <p class="fade-in highlight">мне становится легче дышать.</p>
+        <p class="fade-in">И кажется, что всё в жизни становится на свои места..</p>
+        
+        <!-- Исправленная подпись в конце -->
+        <p class="fade-in" style="font-style: italic; font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-top: 3.5rem; color: #ffb3c6; text-align: right; width: 100%; max-width: 650px; padding-right: 1rem;">
+            — твой курсант
+        </p>
+    </section>
+
+    <script>
+        // Пасхалка для курса кибербезопасности :)
+        // Помнишь сайт 2ip.kz? Вот тебе напоминание в консоли!
+        console.log("%c[SYSTEM SECURE] Протоколы шифрования активны. IP-адрес получателя подтвержден.", "color: #00ff00; font-family: monospace; font-size: 12px;");
+        console.log("%c[HEARTBEAT] Установлено защищенное соединение. Кстати, не забудь проверить 2ip.kz на уроке! ;)", "color: #ff6b81; font-family: monospace; font-size: 14px; font-weight: bold;");
+
+        // Инициализация GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Анимация появления текста при прокрутке
+        const fadeElements = document.querySelectorAll('.fade-in');
+        
+        fadeElements.forEach((elem) => {
+            gsap.to(elem, {
+                scrollTrigger: {
+                    trigger: elem,
+                    start: "top 90%", // Анимация начинается, когда верх элемента достигает 90% высоты окна
+                    toggleActions: "play none none reverse" 
+                },
+                y: 0,
+                opacity: 1,
+                duration: 1.4,
+                ease: "power2.out"
+            });
+        });
+
+        // Параллакс эффект для светящихся шаров на фоне
+        gsap.to(".glow-orb", {
+            scrollTrigger: {
+                trigger: "body",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 1.5
+            },
+            y: "40vh", 
+            ease: "none"
+        });
+
+        // Система частиц (Всплывающие сердечки)
+        const container = document.getElementById('particles-container');
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            
+            const size = Math.random() * 15 + 12;
+            const left = Math.random() * 100;
+            const duration = Math.random() * 8 + 12;
+            const delay = Math.random() * 5;
+            const opacity = Math.random() * 0.3 + 0.15;
+            const scale = Math.random() * 0.5 + 0.6;
+            const drift = (Math.random() - 0.5) * 120 + 'px';
+
+            heart.style.width = `${size}px`;
+            heart.style.height = `${size}px`;
+            heart.style.left = `${left}%`;
+            heart.style.setProperty('--scale', scale);
+            heart.style.setProperty('--opacity', opacity);
+            heart.style.setProperty('--drift', drift);
+            
+            heart.style.animation = `floatHeart ${duration}s ease-in ${delay}s forwards`;
+            
+            container.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, (duration + delay) * 1000);
+        }
+
+        setInterval(createHeart, 450);
+
+        for(let i=0; i<15; i++) {
+            createHeart();
+        }
+    </script>
+</body>
+</html>
